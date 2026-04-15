@@ -218,8 +218,16 @@ const Recommendations: React.FC<{
             <div className="bg-white rounded-[12px] border border-border-light shadow-sm flex flex-col overflow-hidden">
                 <div className="px-6 py-4 flex items-center justify-between border-b border-border-light bg-white sticky top-0 z-20">
                     <div className="flex items-center gap-6">
-                        <h3 className="text-[14px] font-bold text-text-strong tracking-tight">Optimization Opportunities</h3>
                         <div className="flex items-center gap-3">
+                            <MultiSelectDropdown 
+                                label="Account" 
+                                options={accounts.map(a => a.name)} 
+                                selectedOptions={accountFilter} 
+                                onChange={setAccountFilter} 
+                                selectionMode="single"
+                                layout="inline"
+                            />
+                            <div className="w-px h-4 bg-border-light"></div>
                             <MultiSelectDropdown 
                                 label="Resource" 
                                 options={['Query', 'Warehouse', 'Storage', 'Database', 'User', 'Application', 'Account']} 
@@ -260,6 +268,7 @@ const Recommendations: React.FC<{
                                 <th className="px-6 py-4 text-[12px] font-semibold text-text-muted border-b border-border-light select-none hover:text-primary transition-colors">Resource ID</th>
                                 <th className="px-6 py-4 text-[12px] font-semibold text-text-muted border-b border-border-light select-none hover:text-primary transition-colors">Monthly Savings</th>
                                 <th className="px-6 py-4 text-[12px] font-semibold text-text-muted border-b border-border-light select-none hover:text-primary transition-colors">Optimization Blueprint</th>
+                                <th className="px-6 py-4 text-[12px] font-semibold text-text-muted border-b border-border-light select-none hover:text-primary transition-colors">Status</th>
                                 <th className="px-6 py-4 text-[12px] font-semibold text-text-muted border-b border-border-light text-right">Action</th>
                             </tr>
                         </thead>
@@ -295,6 +304,17 @@ const Recommendations: React.FC<{
                                             <p className="text-xs text-text-secondary font-medium mt-1 line-clamp-1">{rec.suggestion || rec.message}</p>
                                         </div>
                                     </td>
+                                    <td className="px-6 py-5">
+                                        <div className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold uppercase border ${
+                                            rec.status === 'Resolved' ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/30' :
+                                            rec.status === 'In Progress' ? 'bg-[#FFFBEB] text-[#92400E] border-[#F59E0B]/30' :
+                                            rec.status === 'Read' ? 'bg-[#EFF6FF] text-[#2563EB] border-[#3B82F6]/30' :
+                                            rec.status === 'Archived' ? 'bg-[#F9FAFB] text-[#6B7280] border-[#D1D5DB]/30' :
+                                            'bg-[#EEF2FF] text-[#4F46E5] border-[#6366F1]/30'
+                                        }`}>
+                                            {rec.status === 'Resolved' ? 'RESOLVED' : rec.status || 'New'}
+                                        </div>
+                                    </td>
                                     <td className="px-6 py-5 text-right">
                                         <div className="flex items-center justify-end gap-3">
                                             <div className="relative group/assign">
@@ -306,9 +326,9 @@ const Recommendations: React.FC<{
                                                 </div>
                                             </div>
                                             {rec.status === 'Resolved' ? (
-                                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-status-success/10 text-status-success text-xs font-black uppercase tracking-widest border border-status-success/20">
-                                                    <IconCheck className="w-3.5 h-3.5" />
-                                                    Optimized
+                                                <div className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#ECFDF5] text-[#059669] text-xs font-bold uppercase tracking-wider border border-[#10B981]/30 opacity-80 cursor-default">
+                                                    <IconCheck className="w-4 h-4" />
+                                                    FIXED
                                                 </div>
                                             ) : (
                                                 <button 

@@ -57,7 +57,8 @@ import ConfirmCycleDowngradeModal from './components/ConfirmCycleDowngradeModal'
 import ResourceSummary from './pages/CreditExplorer'; 
 import Reports from './pages/Reports';
 import BudgetsAndAlerts from './pages/BudgetsAndAlerts';
-import ActivePolicies from './pages/ActivePolicies';
+import Guardrails from './pages/Guardrails';
+import RecommendationDetailView from './components/RecommendationDetailView';
 
 type SidePanelType = 'addAccount' | 'saveQuery' | 'editUser' | 'assignQuery' | 'queryPreview' | 'assignedQueryPreview' | 'updateAssignmentStatus' | 'sendQuery' | 'extendedTrial' | 'setBudget';
 type ModalType = 'addUser' | 'orgSetup' | 'addSeats' | 'switchToIndividual' | 'confirmSubscriptionChange' | 'confirmCycleDowngrade';
@@ -169,7 +170,7 @@ const App: React.FC = () => {
     setAccounts(prev => [newAccount, ...prev]);
     setSidePanel(null);
     setToastMessage(`Successfully connected to ${data.name}`);
-    handleSetActivePage('Intelligence overview');
+    handleSetActivePage('Overview');
   };
 
   const handleSetActivePage = (page: Page, subPage?: string, additionalState?: any) => {
@@ -225,7 +226,7 @@ const App: React.FC = () => {
         setSidebarOpen(false);
         setReturnContext(null);
     } else {
-        handleSetActivePage('Intelligence overview');
+        handleSetActivePage('Overview');
     }
   };
 
@@ -507,6 +508,10 @@ const App: React.FC = () => {
     setSidebarOpen(false);
   };
 
+  const handleUpdateRecommendationStatus = (id: string, status: any) => {
+    setRecommendations(prev => prev.map(rec => rec.id === id ? { ...rec, status } : rec));
+  };
+
   const handleUpdateAssignmentStatus = (id: string, status: AssignmentStatus, comment?: string) => {
       setAssignedQueries(prev => prev.map(aq => {
           if (aq.id === id) {
@@ -657,9 +662,26 @@ const App: React.FC = () => {
     }
     
     switch (activePage) {
-        case 'Intelligence overview': return <Overview onSelectAccount={handleSelectAccount} onSelectUser={setSelectedUser} accounts={accounts} users={users} onSetBigScreenWidget={setBigScreenWidget} currentUser={currentUser} onNavigate={handleSetActivePage} onAddAccountClick={() => setSidePanel({ type: 'addAccount' })} displayMode={displayMode} />;
-        case 'Workload health':
-            if (activeSubPage === 'Recommendations') return <Recommendations accounts={accounts} currentUser={currentUser} initialFilters={recommendationFilters} onNavigateToQuery={(q) => {setSelectedAccount(accounts[0]); setSelectedQuery(q as QueryListItem);}} onNavigateToWarehouse={(wh) => {setSelectedAccount(accounts[0]); setSelectedWarehouse(wh as Warehouse);}} onAssignTask={handleAssignQueryTask} onOptimizeRecommendation={handleOptimizeRecommendation} selectedRecommendation={selectedRecommendation} onSelectRecommendation={setSelectedRecommendation} onPreviewQuery={(q) => setSidePanel({ type: 'queryPreview', data: q })} onBackToSource={handleBackToSource} returnContext={returnContext} />;
+        case 'Overview': return <Overview onSelectAccount={handleSelectAccount} onSelectUser={setSelectedUser} accounts={accounts} users={users} onSetBigScreenWidget={setBigScreenWidget} currentUser={currentUser} onNavigate={handleSetActivePage} onAddAccountClick={() => setSidePanel({ type: 'addAccount' })} displayMode={displayMode} />;
+        case 'Workload intelligence':
+            if (activeSubPage === 'Recommendations') {
+                if (selectedRecommendation) {
+                    return (
+                        <RecommendationDetailView 
+                            recommendation={selectedRecommendation}
+                            onBack={() => setSelectedRecommendation(null)}
+                            onExecuteFix={(id) => {
+                                handleUpdateRecommendationStatus(id, 'Resolved');
+                                setSelectedRecommendation(null);
+                                setToastMessage('Optimization executed successfully');
+                            }}
+                            onAssignTask={(rec) => setSidePanel({ type: 'assignQuery', data: rec })}
+                            breadcrumbItems={breadcrumbItems}
+                        />
+                    );
+                }
+                return <Recommendations accounts={accounts} currentUser={currentUser} initialFilters={recommendationFilters} onNavigateToQuery={(q) => {setSelectedAccount(accounts[0]); setSelectedQuery(q as QueryListItem);}} onNavigateToWarehouse={(wh) => {setSelectedAccount(accounts[0]); setSelectedWarehouse(wh as Warehouse);}} onAssignTask={handleAssignQueryTask} onOptimizeRecommendation={handleOptimizeRecommendation} selectedRecommendation={selectedRecommendation} onSelectRecommendation={setSelectedRecommendation} onPreviewQuery={(q) => setSidePanel({ type: 'queryPreview', data: q })} onBackToSource={handleBackToSource} returnContext={returnContext} />;
+            }
             if (activeSubPage === 'Assigned tasks') {
                 if (selectedAssignedQuery) {
                     return <AssignedQueryDetailView 
@@ -678,11 +700,23 @@ const App: React.FC = () => {
                 }
                 return <AssignedTasks assignedQueries={assignedQueries} currentUser={currentUser} onViewQuery={(id) => {const aq = assignedQueries.find(q => q.queryId === id); if(aq) setSelectedAssignedQuery(aq);}} onResolveQuery={(id) => handleUpdateAssignmentStatus(id, 'Resolved')} onUpdateStatus={handleUpdateAssignmentStatus} />;
             }
-            if (activeSubPage === 'Resolved') {
-                const resolvedQueries = assignedQueries.filter(q => q.status === 'Resolved');
-                return <AssignedTasks assignedQueries={resolvedQueries} currentUser={currentUser} onViewQuery={(id) => {const aq = assignedQueries.find(q => q.queryId === id); if(aq) setSelectedAssignedQuery(aq);}} onResolveQuery={(id) => handleUpdateAssignmentStatus(id, 'Resolved')} onUpdateStatus={handleUpdateAssignmentStatus} title="Resolved Tasks" />;
+            if (activeSubPage === 'Reports') return <Reports />;
+            if (activeSubPage === 'Guardrails') return <Guardrails />;
+            if (selectedRecommendation) {
+                return (
+                    <RecommendationDetailView 
+                        recommendation={selectedRecommendation}
+                        onBack={() => setSelectedRecommendation(null)}
+                        onExecuteFix={(id) => {
+                            handleUpdateRecommendationStatus(id, 'Resolved');
+                            setSelectedRecommendation(null);
+                            setToastMessage('Optimization executed successfully');
+                        }}
+                        onAssignTask={(rec) => setSidePanel({ type: 'assignQuery', data: rec })}
+                        breadcrumbItems={breadcrumbItems}
+                    />
+                );
             }
-            if (activeSubPage === 'Active policies') return <ActivePolicies />;
             return <Recommendations accounts={accounts} currentUser={currentUser} initialFilters={recommendationFilters} onNavigateToQuery={(q) => {setSelectedAccount(accounts[0]); setSelectedQuery(q as QueryListItem);}} onNavigateToWarehouse={(wh) => {setSelectedAccount(accounts[0]); setSelectedWarehouse(wh as Warehouse);}} onAssignTask={handleAssignQueryTask} onOptimizeRecommendation={handleOptimizeRecommendation} selectedRecommendation={selectedRecommendation} onSelectRecommendation={setSelectedRecommendation} onPreviewQuery={(q) => setSidePanel({ type: 'queryPreview', data: q })} onBackToSource={handleBackToSource} returnContext={returnContext} />;
         
         case 'Resource summary':
@@ -720,6 +754,7 @@ const App: React.FC = () => {
             );
 
         case 'Activity logs':
+            if (activeSubPage === 'Query vault') return <QueryLibrary sqlFiles={sqlFiles} accounts={accounts} onFileSelect={() => {}} selectedFile={null} onVersionSelect={() => {}} onBack={() => {}} onCompare={() => {}} title="Query vault" />;
             return <NotificationsPage 
                 notifications={notifications} 
                 assignedQueries={assignedQueries} 
@@ -733,7 +768,23 @@ const App: React.FC = () => {
             />;
         case 'Accounts': return <Connections accounts={accounts} onSelectAccount={handleSelectAccount} onAddAccountClick={() => setSidePanel({ type: 'addAccount' })} onDeleteAccount={(id) => setAccounts(a => a.filter(x => x.id !== id))} />;
         case 'Chat': return <AIAgent />;
-        case 'Recommendations': return <Recommendations accounts={accounts} currentUser={currentUser} initialFilters={recommendationFilters} onNavigateToQuery={(q) => {setSelectedAccount(accounts[0]); setSelectedQuery(q as QueryListItem);}} onNavigateToWarehouse={(wh) => {setSelectedAccount(accounts[0]); setSelectedWarehouse(wh as Warehouse);}} onAssignTask={handleAssignQueryTask} onOptimizeRecommendation={handleOptimizeRecommendation} selectedRecommendation={selectedRecommendation} onSelectRecommendation={setSelectedRecommendation} onPreviewQuery={(q) => setSidePanel({ type: 'queryPreview', data: q })} onBackToSource={handleBackToSource} returnContext={returnContext} />;
+        case 'Recommendations': 
+            if (selectedRecommendation) {
+                return (
+                    <RecommendationDetailView 
+                        recommendation={selectedRecommendation}
+                        onBack={() => setSelectedRecommendation(null)}
+                        onExecuteFix={(id) => {
+                            handleUpdateRecommendationStatus(id, 'Resolved');
+                            setSelectedRecommendation(null);
+                            setToastMessage('Optimization executed successfully');
+                        }}
+                        onAssignTask={(rec) => setSidePanel({ type: 'assignQuery', data: rec })}
+                        breadcrumbItems={breadcrumbItems}
+                    />
+                );
+            }
+            return <Recommendations accounts={accounts} currentUser={currentUser} initialFilters={recommendationFilters} onNavigateToQuery={(q) => {setSelectedAccount(accounts[0]); setSelectedQuery(q as QueryListItem);}} onNavigateToWarehouse={(wh) => {setSelectedAccount(accounts[0]); setSelectedWarehouse(wh as Warehouse);}} onAssignTask={handleAssignQueryTask} onOptimizeRecommendation={handleOptimizeRecommendation} selectedRecommendation={selectedRecommendation} onSelectRecommendation={setSelectedRecommendation} onPreviewQuery={(q) => setSidePanel({ type: 'queryPreview', data: q })} onBackToSource={handleBackToSource} returnContext={returnContext} />;
         case 'Reports': return <Reports />;
         case 'Assigned tasks':
             if (selectedAssignedQuery) {
@@ -758,7 +809,7 @@ const App: React.FC = () => {
             if (activeSubPage === 'Billing history') return <BillingHistory onNavigate={handleSetActivePage} onDownloadInvoice={() => {}} />;
             return <ChangePlan users={users} currentUser={currentUser} onSubscriptionSuccess={handleSubscriptionSuccess} currentPlan={subscription.plan} subscription={subscription} />;
         case 'Budgets & alerts': return <BudgetsAndAlerts onSetNewBudget={() => setSidePanel({ type: 'setBudget', data: { initialData: null } })} onImportBudget={() => setSidePanel({ type: 'setBudget', data: { initialData: null } })} onEditBudget={(budget) => setSidePanel({ type: 'setBudget', data: { initialData: budget } })} selectedBudget={selectedBudget} onSelectBudget={setSelectedBudget} onNavigate={handleSetActivePage} />;
-        case 'Active policies': return <ActivePolicies />;
+        case 'Guardrails': return <Guardrails />;
         case 'Activity logs':
         case 'Alerts': 
             return <NotificationsPage 
@@ -786,7 +837,7 @@ const App: React.FC = () => {
             onEditDashboardClick={setEditingDashboard} 
             onViewDashboardClick={setSelectedDashboard} 
         />;
-        case 'Profile': return <ProfilePage user={currentUser!} initialSection={activeSubPage} onBack={() => handleSetActivePage('Intelligence overview')} theme={theme} onThemeChange={(newTheme) => setTheme(newTheme as Theme)} />;
+        case 'Profile': return <ProfilePage user={currentUser!} initialSection={activeSubPage} onBack={() => handleSetActivePage('Overview')} theme={theme} onThemeChange={(newTheme) => setTheme(newTheme as Theme)} />;
         default: return <Overview onSelectAccount={handleSelectAccount} onSelectUser={setSelectedUser} accounts={accounts} users={users} onSetBigScreenWidget={setBigScreenWidget} currentUser={currentUser} onNavigate={handleSetActivePage} onAddAccountClick={() => setSidePanel({ type: 'addAccount' })} />;
     }
   };
@@ -816,7 +867,7 @@ const App: React.FC = () => {
                 setSidebarPreference(newState);
             }
         }}
-        onLogoClick={() => handleSetActivePage('Intelligence overview')}
+        onLogoClick={() => handleSetActivePage('Overview')}
         isSidebarOpen={isSidebarOpen}
         brandLogo={null}
         onOpenProfile={() => handleSetActivePage('Profile')}
@@ -830,7 +881,7 @@ const App: React.FC = () => {
       <div className="flex flex-1 overflow-hidden relative">
         {!selectedAccount && !editingDashboard && (
           <Sidebar 
-            activePage={selectedRecommendation ? (null as any) : activePage} 
+            activePage={activePage} 
             setActivePage={handleSetActivePage} 
             isOpen={isSidebarOpen} 
             onToggleSidebar={() => setSidebarOpen(!isSidebarOpen)} 

@@ -356,7 +356,7 @@ ALTER USER anavsan_user SET NETWORK_POLICY = anavsan_network_policy;`;
                                     <div className="space-y-2">
                                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest border border-primary/20">
                                             <IconActivity className="w-3 h-3" />
-                                            Workload Health
+                                            Workload intelligence
                                         </div>
                                         <h3 className="text-xl font-black text-text-strong">What is your primary goal this week?</h3>
                                     </div>

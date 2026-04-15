@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AssignedQuery, User, AssignmentStatus, AssignmentPriority, CollaborationEntry, Recommendation } from '../types';
 import { IconChevronLeft, IconChevronRight, IconClipboardCopy, IconCheck, IconAIAgent, IconUser, IconClock, IconRefresh, IconArrowUp, IconExclamationTriangle, IconChevronDown, IconLightbulb, IconDatabase, IconWand, IconInfo, IconEdit, IconDelete, IconDotsVertical, IconPlay, IconClose, IconCheckCircle } from '../constants';
-import { RecommendationDetailView, SeverityBadge } from '../components/RecommendationDetailView';
+import RecommendationDetailView, { SeverityBadge } from '../components/RecommendationDetailView';
 
 interface AssignedQueryDetailViewProps {
     assignment: AssignedQuery;

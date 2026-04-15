@@ -561,7 +561,7 @@ const Overview: React.FC<OverviewProps> = ({ accounts, onSelectAccount, onSelect
         <div className="flex flex-col h-full bg-background gap-4 p-4 pb-20 max-w-[1440px] mx-auto overflow-y-auto no-scrollbar">
             <div className="flex justify-between items-end">
                 <div>
-                    <h1 className="text-[28px] font-bold text-text-strong tracking-tight">Intelligence overview</h1>
+                    <h1 className="text-[28px] font-bold text-text-strong tracking-tight">Overview</h1>
                     <p className="text-sm text-text-secondary font-medium mt-1">Snapshot of your organization's Snowflake consumption.</p>
                 </div>
             </div>

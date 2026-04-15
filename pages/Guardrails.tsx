@@ -79,7 +79,7 @@ const KPILabel: React.FC<{ label: string; value: string }> = ({ label, value }) 
     </div>
 );
 
-const ActivePolicies: React.FC = () => {
+const Guardrails: React.FC = () => {
   const [isSidePanelOpen, setIsSidePanelOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [wizardStep, setWizardStep] = useState<'gallery' | 'config'>('gallery');
@@ -137,7 +137,7 @@ const ActivePolicies: React.FC = () => {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-bold text-text-primary tracking-tight">Active policies</h1>
+          <h1 className="text-3xl font-bold text-text-primary tracking-tight">Guardrails</h1>
           <p className="text-text-secondary mt-1 text-lg">
             Define autonomous rules to govern Snowflake efficiency.
           </p>
@@ -466,4 +466,4 @@ const ActivePolicies: React.FC = () => {
   );
 };
 
-export default ActivePolicies;
+export default Guardrails;

@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';
-import { NAV_GROUPS } from '../constants';
+import { NAV_GROUPS, NAV_ITEMS_BOTTOM } from '../constants';
 import { Page, NavItem as NavItemType, NavSubItem, UserRole, SubscriptionPlan } from '../types';
 import { IconChevronRight } from '../constants';
 
@@ -160,8 +160,30 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, on
         }));
     }, [userRole, subscriptionPlan]);
 
+    const filteredBottomItems = useMemo(() => {
+        return NAV_ITEMS_BOTTOM.map(item => {
+            let filteredItem = { ...item };
+            
+            if (filteredItem.subItems) {
+                let subItems = [...filteredItem.subItems];
+                
+                if (userRole === 'DataEngineer') {
+                    subItems = subItems.filter(si => si.name !== 'Billing');
+                }
+                
+                if (subscriptionPlan === 'Individual') {
+                    subItems = subItems.filter(si => si.name !== 'Team consumption');
+                }
+                
+                filteredItem.subItems = subItems;
+            }
+            
+            return filteredItem;
+        });
+    }, [userRole, subscriptionPlan]);
+
     useEffect(() => {
-        const allItems = NAV_GROUPS.flatMap(g => g.items);
+        const allItems = [...NAV_GROUPS.flatMap(g => g.items), ...NAV_ITEMS_BOTTOM];
         const parentItem = allItems.find(i => i.name === activePage);
         if (parentItem && parentItem.subItems && parentItem.subItems.length > 0) {
             setExpandedItem(activePage);
@@ -180,7 +202,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, on
     }, [tempExpanded, isOverlayMode, onToggleSidebar]);
 
     const handleItemClick = (page: Page, subPage?: string) => {
-        const allItems = NAV_GROUPS.flatMap(g => g.items);
+        const allItems = [...NAV_GROUPS.flatMap(g => g.items), ...NAV_ITEMS_BOTTOM];
         const item = allItems.find(i => i.name === page);
         const hasSubItems = item?.subItems && item.subItems.length > 0;
 
@@ -247,26 +269,33 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, on
                 ))}
             </div>
 
-            {/* Collapse Toggle Button */}
-            {!isOverlayMode && (
-                <div className="p-4 border-t border-[#E5E7EB]">
-                    <button
-                        onClick={onToggleSidebar}
-                        className={`flex items-center justify-center w-full h-10 rounded-lg text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#374151] transition-all
-                            ${!isExpanded ? 'px-0' : 'px-4'}
-                        `}
-                    >
-                        {isExpanded ? (
-                            <>
-                                <ChevronLeft className="h-5 w-5" />
-                                <span className="ml-3 text-sm font-medium">Collapse</span>
-                            </>
-                        ) : (
-                            <ChevronRight className="h-5 w-5" />
-                        )}
-                    </button>
-                </div>
-            )}
+            {/* Bottom Navigation Items */}
+            <div className="py-4 space-y-1 px-3 border-t border-[#E5E7EB]">
+                {filteredBottomItems.map((item) => {
+                    const isParentActive = activePage === item.name;
+                    const isChildActive = item.subItems?.some((s: any) => s.name === activePage);
+                    const isActive = isParentActive || isChildActive;
+
+                    return isExpanded ? (
+                        <NavItem
+                            key={item.name}
+                            item={item}
+                            isActive={isActive}
+                            expanded={expandedItem === item.name}
+                            onToggle={() => handleToggleExpand(item.name)}
+                            onClick={handleItemClick}
+                            activeSubPage={activeSubPage}
+                        />
+                    ) : (
+                        <CompactNavItem
+                            key={item.name}
+                            item={item}
+                            isActive={isActive}
+                            onClick={(p) => handleItemClick(p)}
+                        />
+                    );
+                })}
+            </div>
         </nav>
     );
 

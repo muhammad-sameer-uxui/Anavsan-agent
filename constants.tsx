@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavItem, Page } from './types';
+import { NavItem, Page, NavGroup } from './types';
 
 // Core Utility Icons
 export const IconCheck: React.FC<{ className?: string }> = ({ className }) => (
@@ -434,7 +434,7 @@ import {
 } from 'lucide-react';
 
 // --- Navigation Data ---
-export const NAV_GROUPS = [
+export const NAV_GROUPS: NavGroup[] = [
     {
         title: 'HOME',
         items: [
@@ -442,68 +442,53 @@ export const NAV_GROUPS = [
         ]
     },
     {
-        title: 'WORKLOAD HEALTH',
+        title: 'WORKLOAD INTELLIGENCE',
         items: [
-            { name: 'Intelligence overview' as Page, icon: Box },
+            { name: 'Overview' as Page, icon: Box },
             { name: 'Dashboards' as Page, icon: PieChart },
             { 
-                name: 'Workload health' as Page, 
-                icon: Activity,
-                subItems: [
-                    { name: 'Recommendations' },
-                    { name: 'Assigned tasks' },
-                    { name: 'Resolved' },
-                    { name: 'Reports' },
-                ]
-            },
-            { 
                 name: 'Resource summary' as Page, 
-                icon: Box,
-                subItems: [
-                    { name: 'Accounts' },
-                    { name: 'Compute' },
-                    { name: 'Storage' },
-                    { name: 'Applications' },
-                    { name: 'Cortex' },
-                ]
+                icon: Box
             },
         ]
     },
     {
         title: 'EXPLORER',
         items: [
-            { name: 'Active policies' as Page, icon: ShieldCheck },
-        ]
-    },
-    {
-        title: 'REPOSITORY',
-        items: [
-            { name: 'Query vault' as Page, icon: Book },
             { 
-                name: 'Activity logs' as Page, 
-                icon: List,
+                name: 'Workload intelligence' as Page, 
+                icon: Activity,
                 subItems: [
-                    { name: 'Query logs' },
-                    { name: 'System logs' },
+                    { name: 'Recommendations' },
+                    { name: 'Assigned tasks' },
+                    { name: 'Guardrails' },
+                    { name: 'Reports' },
                 ]
             },
         ]
     },
-    {
-        title: 'MANAGEMENT',
-        items: [
-            { 
-                name: 'Settings' as Page, 
-                icon: Settings,
-                subItems: [
-                    { name: 'Accounts' },
-                    { name: 'Integrations' },
-                    { name: 'Billing' },
-                ]
-            },
-            { name: 'Support' as Page, icon: HelpCircle },
+];
+
+export const NAV_ITEMS_BOTTOM: any[] = [
+    { 
+        name: 'Activity logs' as Page, 
+        icon: List,
+        subItems: [
+            { name: 'Query vault' },
+            { name: 'Query logs' },
+            { name: 'System logs' },
         ]
-    }
+    },
+    { 
+        name: 'Settings' as Page, 
+        icon: Settings,
+        subItems: [
+            { name: 'Accounts' },
+            { name: 'Integrations' },
+            { name: 'Billing' },
+        ]
+    },
+    { name: 'Support' as Page, icon: HelpCircle },
 ];
 
 export const accountNavItems = [
@@ -566,5 +551,5 @@ export const accountNavItems = [
     }
 ];
 
-export const NAV_ITEMS_TOP: NavItem[] = [];
-export const NAV_ITEMS_BOTTOM: NavItem[] = [];
+export const NAV_ITEMS_TOP: any[] = [];
+// NAV_ITEMS_BOTTOM was moved above

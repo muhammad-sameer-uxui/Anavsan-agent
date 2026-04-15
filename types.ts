@@ -3,7 +3,7 @@ import React from 'react';
 
 export type Page = 
   | 'Chat'
-  | 'Workload health'
+  | 'Workload intelligence'
   | 'Recommendations'
   | 'Assigned tasks'
   | 'Resolved'
@@ -15,7 +15,7 @@ export type Page =
   | 'Applications'
   | 'Cortex'
   | 'Dashboards'
-  | 'Active policies'
+  | 'Guardrails'
   | 'Query vault'
   | 'Activity logs'
   | 'Query logs'
@@ -24,7 +24,7 @@ export type Page =
   | 'Integrations'
   | 'Billing'
   | 'Support'
-  | 'Intelligence overview'
+  | 'Overview'
   | 'Snowflake accounts'
   | 'User management'
   | 'Budgets & alerts'
@@ -48,6 +48,11 @@ export interface NavItem {
     name: Page;
     icon: React.ComponentType<{ className?: string }>;
     subItems?: NavSubItem[];
+}
+
+export interface NavGroup {
+    title: string;
+    items: NavItem[];
 }
 
 export interface BreadcrumbItem {
